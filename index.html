@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoulder Surfing Guard — Information Security Project</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#0a1628;--navy2:#0f2242;--teal:#14b8a6;--teal2:#2dd4bf;--card:#12263f;--card2:#162e4d;--line:#23405f;--text:#e8f1f8;--muted:#9db4c8;--amber:#f59e0b;--red:#f87171;--green:#34d399}
+  body{font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,var(--navy) 0%,#0d2b3a 100%);color:var(--text);min-height:100vh}
+  header{background:rgba(10,22,40,.92);border-bottom:2px solid var(--teal);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .logo{display:flex;align-items:center;gap:14px}
+  .shield{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--teal),#0e7490);display:flex;align-items:center;justify-content:center;font-size:24px}
+  h1{font-size:22px;letter-spacing:.3px} h1 span{color:var(--teal2)}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .badge{background:var(--navy2);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:12.5px;color:var(--muted)}
+  .badge b{color:var(--text)}
+  main{max-width:1060px;margin:0 auto;padding:26px 20px 50px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  h2{font-size:17px;margin-bottom:4px} h2 .dot{color:var(--teal2)}
+  .hint{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .btn{background:linear-gradient(135deg,var(--teal),#0d9488);color:#04211c;border:none;border-radius:11px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--teal);color:var(--teal2)}
+  .btn.warnbtn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#231300}
+  .btn.danger{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff}
+  .btn.small{padding:9px 15px;font-size:13.5px}
+  .row{display:flex;gap:11px;flex-wrap:wrap;margin-top:14px}
+  select{background:var(--navy);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit}
+  label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase;display:block;margin-bottom:6px}
+  .privacy{background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.5);border-radius:11px;padding:13px 16px;font-size:13.5px;line-height:1.6;color:#99f6e4;margin-bottom:18px}
+  .limit{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);border-radius:11px;padding:13px 16px;font-size:13.5px;line-height:1.65;color:#fde68a}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-top:6px}
+  .rule{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.5}
+  .rule b{color:var(--teal2);display:block;margin-bottom:3px;font-size:13.5px}
+  .hidden{display:none!important}
+  /* Camera */
+  .camwrap{position:relative;background:#000;border:2px solid var(--teal);border-radius:14px;overflow:hidden}
+  .camwrap video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transform:scaleX(-1);background:#06101f}
+  #cam-box{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .camempty{aspect-ratio:4/3;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--muted);background:var(--navy);text-align:center;padding:20px;font-size:14px;line-height:1.55}
+  .camempty .big{font-size:44px}
+  #cam-pill{padding:10px 13px;font-size:13.5px;font-weight:700;text-align:center;background:var(--navy2);color:var(--muted);line-height:1.45}
+  #cam-pill.ok{color:var(--green)} #cam-pill.warn{color:var(--amber)} #cam-pill.bad{color:var(--red)}
+  #cam-status{margin-top:11px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  #cam-status.ok{color:var(--green)} #cam-status.bad{color:var(--red)} #cam-status.wait{color:var(--amber)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+  .stat .n{font-size:24px;font-weight:800;color:var(--teal2)}
+  .stat .l{color:var(--muted);font-size:11px;margin-top:3px;text-transform:uppercase;letter-spacing:.5px;line-height:1.4}
+  .log{font-family:Consolas,monospace;font-size:12.5px;background:var(--navy);border:1px solid var(--line);border-radius:11px;padding:13px 15px;max-height:190px;overflow:auto;line-height:1.75;color:var(--muted);margin-top:14px}
+  .log .w{color:var(--amber)} .log .i{color:var(--teal2)} .log .b{color:var(--red)}
+  /* Phone / PIN pad */
+  .phone{max-width:360px;margin:0 auto;background:#06101f;border:2px solid var(--line);border-radius:30px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.5);position:relative}
+  .notch{width:110px;height:6px;background:var(--line);border-radius:4px;margin:0 auto 14px}
+  .screenwrap{position:relative;border-radius:20px;overflow:hidden}
+  #pin-screen{background:linear-gradient(170deg,#0f2242,#0a2e35);border:1px solid var(--line);border-radius:20px;padding:22px 20px 20px;transition:filter .18s ease;text-align:center}
+  #pin-screen.blurred{filter:blur(16px) brightness(.75);pointer-events:none;user-select:none}
+  .bank{font-size:12px;letter-spacing:2px;color:var(--teal2);font-weight:700;text-transform:uppercase}
+  .acct{color:var(--muted);font-size:12.5px;margin-top:5px}
+  .balance{font-size:27px;font-weight:800;margin:12px 0 2px}
+  .balancelabel{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:1px}
+  .pinlabel{margin:20px 0 10px;font-size:14.5px;font-weight:600}
+  .dots{display:flex;gap:14px;justify-content:center;margin-bottom:6px;min-height:18px}
+  .dotpin{width:16px;height:16px;border-radius:50%;border:2px solid var(--teal2)}
+  .dotpin.filled{background:var(--teal2)}
+  #pin-msg{min-height:20px;font-size:13px;color:var(--muted);margin-bottom:10px}
+  #pin-msg.ok{color:var(--green)} #pin-msg.bad{color:var(--red)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .key{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:15px 0;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit}
+  .key:hover{background:rgba(45,212,191,.18)} .key:active{transform:scale(.96)}
+  .key.action{font-size:13.5px;color:var(--teal2)}
+  .key.enter{background:linear-gradient(135deg,var(--teal),#0d9488);color:#04211c}
+  #guard-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:26px;background:rgba(6,16,31,.35);z-index:5}
+  #guard-overlay .eye{font-size:46px}
+  #guard-overlay .t{font-size:19px;font-weight:800;color:#fff;line-height:1.35}
+  #guard-overlay .d{font-size:13.5px;color:#fecaca;line-height:1.55}
+  #guard-banner{border-radius:12px;padding:14px 18px;font-weight:700;font-size:15px;margin-bottom:18px;line-height:1.5;background:rgba(52,211,153,.12);border:1px solid var(--green);color:#a7f3d0}
+  #guard-banner.bad{background:linear-gradient(90deg,#b45309,#dc2626);border-color:transparent;color:#fff}
+  #guard-banner.idle{background:var(--card2);border-color:var(--line);color:var(--muted)}
+  .testtag{display:inline-block;background:rgba(245,158,11,.18);color:var(--amber);border:1px solid rgba(245,158,11,.5);border-radius:14px;padding:2px 10px;font-size:11.5px;font-weight:700;vertical-align:middle}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 28px;line-height:1.65}
+  @media print{header,.no-print{display:none!important}body{background:#fff;color:#111}.card{background:#fff;border:1px solid #ccc;box-shadow:none;color:#111}.hint,.sub{color:#444}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="shield">👁️</div>
+    <div>
+      <h1>Shoulder Surfing <span>Guard</span></h1>
+      <div class="sub">Peeche khara banda PIN dekh raha ho to screen khud chhup jati hai</div>
+    </div>
+  </div>
+  <div class="badge">Usman Akbar &nbsp;•&nbsp; <b>24MDBCS675</b> &nbsp;•&nbsp; UET Mardan</div>
+</header>
+
+<main>
+  <div class="privacy">
+    🔒 <b>Privacy:</b> Camera ki video <b>sirf isi browser ke andar</b> rehti hai. Koi video upload nahi hoti,
+    koi recording save nahi hoti, koi server nahi hai. Page band karo to camera bhi band. Ye sirf chehron ki
+    <b>ginti</b> karta hai — ye nahi pehchanta ke banda kaun hai (face recognition nahi hai).
+  </div>
+
+  <div id="guard-banner" class="idle">🛡️ Guard abhi OFF hai — pehle camera ON karo, ya neeche wala test button dabao.</div>
+
+  <div class="grid">
+    <!-- LEFT: camera + controls -->
+    <section class="card">
+      <h2><span class="dot">1.</span> Camera Guard</h2>
+      <p class="hint">Camera ON karo aur seedha camera ki taraf dekho. Sirf tumhara chehra ho to PIN screen saaf
+      dikhegi. Dusra banda peeche aye (dusra chehra) ya koi bohat qareeb jhuk kar dekhe, to PIN screen
+      <b>foran blur</b> ho jayegi aur PIN dabana band ho jayega. Banda hat jaye to screen khud wapas saaf.</p>
+
+      <div class="camwrap">
+        <div id="cam-empty" class="camempty">
+          <div class="big">📷</div>
+          <div>Camera abhi OFF hai.<br>Neeche <b>Camera ON Karo</b> dabao aur browser mein <b>Allow</b> karo.</div>
+        </div>
+        <video id="cam-video" class="hidden" autoplay playsinline muted></video>
+        <canvas id="cam-box" class="hidden"></canvas>
+        <div id="cam-pill">📷 Camera OFF</div>
+      </div>
+      <div id="cam-status">Camera ON karne se pehle PIN screen test button se bhi check kar sakte ho.</div>
+
+      <div class="row no-print">
+        <button class="btn" id="btn-cam">📷 Camera ON Karo</button>
+        <button class="btn ghost hidden" id="btn-cam-off">Camera Band Karo</button>
+      </div>
+
+      <div class="row no-print" style="align-items:flex-end">
+        <div>
+          <label for="sensitivity">Sensitivity</label>
+          <select id="sensitivity">
+            <option value="relaxed">Relaxed — kam warning</option>
+            <option value="normal" selected>Normal — recommended</option>
+            <option value="strict">Strict — foran blur</option>
+          </select>
+        </div>
+        <button class="btn warnbtn" id="btn-simulate">🧪 TEST: Dusra Banda Simulate Karo</button>
+        <button class="btn danger" id="btn-hide">🙈 Abhi Chhupao (H)</button>
+      </div>
+      <p class="hint" style="margin-top:10px">
+        <span class="testtag">TEST / DEMO</span> Simulate button sirf test ke liye hai — jab camera na ho ya
+        dusra banda na ho, is se blur wala feature dikha sakte ho. Ye asal camera detection <b>nahi</b> hai,
+        is liye is par saaf TEST likha hai. Dobara dabane se test band ho jata hai.
+        <b>H</b> key ya “Abhi Chhupao” se screen kabhi bhi foran chhupa sakte ho (panic button).
+      </p>
+
+      <div class="stats">
+        <div class="stat"><div class="n" id="stat-faces">—</div><div class="l">Chehre abhi</div></div>
+        <div class="stat"><div class="n" id="stat-blurs">0</div><div class="l">Dafa screen chhupi</div></div>
+        <div class="stat"><div class="n" id="stat-state">OFF</div><div class="l">Guard halat</div></div>
+      </div>
+
+      <div class="log" id="log"></div>
+    </section>
+
+    <!-- RIGHT: PIN pad -->
+    <section class="card">
+      <h2><span class="dot">2.</span> Demo PIN Screen</h2>
+      <p class="hint">Ye ATM / mobile banking jaisi <b>dummy</b> screen hai. Demo PIN hai <b>2468</b> —
+      ye asal PIN nahi hai, aur apna asal PIN yahan kabhi mat likhna. PIN likhte hue dusra banda aye to
+      ye poori screen blur ho jayegi.</p>
+
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screenwrap">
+          <div id="pin-screen">
+            <div class="bank">Demo Bank</div>
+            <div class="acct">Account •••• 675 &nbsp;•&nbsp; Usman Akbar (dummy)</div>
+            <div class="balance">Rs. 48,250</div>
+            <div class="balancelabel">Dummy Balance</div>
+            <div class="pinlabel">Apna 4-digit PIN likho</div>
+            <div class="dots" id="dots">
+              <div class="dotpin"></div><div class="dotpin"></div>
+              <div class="dotpin"></div><div class="dotpin"></div>
+            </div>
+            <div id="pin-msg">Demo PIN: 2468</div>
+            <div class="pad" id="pad"></div>
+          </div>
+          <div id="guard-overlay" class="hidden">
+            <div class="eye">🙈</div>
+            <div class="t" id="overlay-title">Screen chhupa di gayi hai</div>
+            <div class="d" id="overlay-desc">Peeche koi dekh raha hai. Banda hat jaye to screen khud wapas aa jayegi.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row no-print" style="justify-content:center">
+        <button class="btn ghost small" id="btn-reset-pin">PIN Dobara Shuru Karo</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="dot">3.</span> Ye kaam kaise karta hai?</h2>
+    <p class="hint">Har feature ki wajah — sir poochhe to yehi bolna hai.</p>
+    <div class="rules">
+      <div class="rule"><b>👥 Chehron ki ginti</b>Camera har thori der mein chehre ginata hai. 1 chehra = sirf tum, screen saaf. 2 ya zyada = koi peeche dekh raha hai, screen blur. Shoulder surfing ka asal khatra hi dusra banda hai.</div>
+      <div class="rule"><b>🔍 Qareeb wala chehra</b>Agar dusra chehra bohat bara/qareeb nazar aye to warning zyada sakht hoti hai, kyunke qareeb khara banda PIN asani se parh sakta hai. Ek hi chehra camera se bohat zyada qareeb ho jaye tab bhi screen chhupti hai.</div>
+      <div class="rule"><b>🌫️ Blur + PIN band</b>Sirf warning ka faida nahi, banda phir bhi dekh lega. Is liye poori screen (balance + PIN dots + buttons) blur hoti hai aur PIN dabana bhi band ho jata hai.</div>
+      <div class="rule"><b>⏱️ Sustained detection</b>Ek frame ki ghalti par screen nahi chhupti. Khatra lagatar 2 frames mein mile to blur, aur 3 frames saaf milein to unblur — is se screen flicker nahi karti.</div>
+      <div class="rule"><b>🙈 Panic button (H)</b>Camera har banda nahi dekh sakta. Agar tumhein khud shak ho to H dabao, screen foran chhup jayegi — camera ka intezar nahi.</div>
+      <div class="rule"><b>🔒 Privacy by design</b>Video browser se bahar nahi jati, recording nahi hoti, chehra pehchana nahi jata — sirf ginti hoti hai. Security tool khud privacy ka masla nahi banna chahiye.</div>
+      <div class="rule"><b>🧪 Test button</b>Camera ya dusra banda na ho to bhi demo chal sake. Is par saaf TEST likha hai taake koi isay asal detection na samjhe.</div>
+      <div class="rule"><b>🔢 Dummy PIN + lock</b>Asal PIN kabhi demo mein nahi likhte. 3 dafa ghalat PIN par pad 15 second band ho jata hai, jaise asal ATM mein hota hai.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot">4.</span> Honest Limits — ye kya nahi kar sakta</h2>
+    <p class="hint">Ye baatein chhupani nahi hain, sir ko khud batani hain.</p>
+    <div class="limit">
+      ⚠️ <b>Camera ke frame se bahar wala banda nazar nahi ayega.</b> Jo banda side par khara hai ya camera ke
+      peeche hai, wo screen dekh sakta hai aur guard ko pata nahi chalega.<br>
+      ⚠️ <b>Roshni aur angle:</b> andhere mein, tez peeche ki roshni mein, ya chehra ghuma hua ho (mask, cap,
+      side profile) to chehra miss ho sakta hai ya ghalat warning aa sakti hai.<br>
+      ⚠️ <b>Ye pehchanta nahi ke banda kaun hai</b> — sirf ginata hai. Photo ya screen par chehra bhi chehra gin
+      sakta hai.<br>
+      ⚠️ <b>Blur hone mein halki si der</b> lagti hai (lagatar frames ki tasdeeq ki wajah se) — bohat tez nazar
+      wala banda ek digit dekh sakta hai. Is liye PIN dots mein asal digit kabhi dikhta hi nahi.<br>
+      ⚠️ <b>Internet chahiye</b> pehli dafa face-detection model load karne ke liye (agar browser mein built-in
+      FaceDetector na ho). Model load na ho to page saaf bata deta hai, jhooti warning nahi deta.<br>
+      ⚠️ Ye ek <b>awareness / demo project</b> hai, asal bank app ki hifazat nahi. Asal hifazat: PIN likhte hue
+      dusre haath se screen dhako aur aas paas dekho.
+    </div>
+  </section>
+</main>
+
+<footer>
+  Shoulder Surfing Guard — Information Security Project<br>
+  Usman Akbar • 24MDBCS675 • UET Mardan • Video browser se bahar nahi jati, koi recording nahi hoti.
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   PURE LOGIC — ye hissa tests/test.js mein test hota hai.
+   Chehre normalized coords mein hain: x,y,w,h sab 0..1.
+   ============================================================ */
+/*PURE-START*/
+var DEMO_PIN = "2468";
+var SENSITIVITY = {
+  relaxed: {closeArea:0.20, closeWidth:0.50, hugeArea:0.55, hugeWidth:0.75, confirmFrames:3, clearFrames:2},
+  normal:  {closeArea:0.12, closeWidth:0.38, hugeArea:0.45, hugeWidth:0.65, confirmFrames:2, clearFrames:3},
+  strict:  {closeArea:0.07, closeWidth:0.30, hugeArea:0.35, hugeWidth:0.55, confirmFrames:1, clearFrames:4}
+};
+function faceArea(f){ return Math.max(0, f.w || 0) * Math.max(0, f.h || 0); }
+function isCloseFace(f, opt){
+  return faceArea(f) >= opt.closeArea || (f.w || 0) >= opt.closeWidth;
+}
+/* faces -> faisla: screen chhupani hai ya nahi, aur kyun */
+function decideGuard(faces, sensitivity){
+  var opt = SENSITIVITY[sensitivity] || SENSITIVITY.normal;
+  faces = (faces || []).filter(function(f){ return f && f.w > 0 && f.h > 0; });
+  var count = faces.length;
+  if(count === 0){
+    return {blur:true, reason:"no_face", count:0, close:false,
+      message:"Chehra nazar nahi aa raha — screen chhupa di hai"};
+  }
+  if(count >= 2){
+    /* Sab se bara chehra owner maan lo, baqi peeche wale hain */
+    var sorted = faces.slice().sort(function(a,b){ return faceArea(b) - faceArea(a); });
+    var behind = sorted.slice(1);
+    var close = behind.some(function(f){ return isCloseFace(f, opt); });
+    return {blur:true, reason: close ? "close_behind" : "second_person",
+      count:count, close:close,
+      message: close
+        ? "Koi bohat qareeb peeche khara dekh raha hai!"
+        : "Dusra banda peeche nazar aya hai!"};
+  }
+  var only = faces[0];
+  if(faceArea(only) >= opt.hugeArea || (only.w || 0) >= opt.hugeWidth){
+    return {blur:true, reason:"too_close", count:1, close:true,
+      message:"Chehra camera se bohat zyada qareeb hai — peeche ka nazar nahi aa raha"};
+  }
+  return {blur:false, reason:"owner_only", count:1, close:false,
+    message:"Sirf tumhara chehra hai — screen saaf hai"};
+}
+/* Lagatar frames ki tasdeeq: ek frame ki ghalti par flicker nahi */
+function createGuardTracker(sensitivity){
+  var opt = SENSITIVITY[sensitivity] || SENSITIVITY.normal;
+  var blurred = false, threatStreak = 0, safeStreak = 0, blurCount = 0;
+  return {
+    update: function(decision){
+      var changed = false;
+      if(decision.blur){
+        threatStreak++; safeStreak = 0;
+        if(!blurred && threatStreak >= opt.confirmFrames){
+          blurred = true; changed = true; blurCount++;
+        }
+      }else{
+        safeStreak++; threatStreak = 0;
+        if(blurred && safeStreak >= opt.clearFrames){
+          blurred = false; changed = true;
+        }
+      }
+      return {blurred:blurred, changed:changed, blurCount:blurCount,
+        threatStreak:threatStreak, safeStreak:safeStreak};
+    },
+    forceBlur: function(){
+      var changed = !blurred;
+      if(changed) blurCount++;
+      blurred = true; threatStreak = opt.confirmFrames; safeStreak = 0;
+      return {blurred:true, changed:changed, blurCount:blurCount};
+    },
+    isBlurred: function(){ return blurred; },
+    reset: function(){ blurred = false; threatStreak = 0; safeStreak = 0; }
+  };
+}
+/* TEST simulate toggle: camera na ho to dusra banda farz karo */
+function createSimulator(){
+  var on = false;
+  return {
+    toggle: function(){ on = !on; return on; },
+    isOn: function(){ return on; },
+    decision: function(){
+      if(!on) return null;
+      return {blur:true, reason:"simulated", count:2, close:true,
+        message:"TEST: dusra banda simulate kiya gaya hai (asal camera nahi)"};
+    }
+  };
+}
+/* Dummy PIN pad ki logic */
+function createPinPad(){
+  var entered = "", attempts = 0, lockedUntil = 0;
+  return {
+    press: function(digit, now){
+      now = now || Date.now();
+      if(now < lockedUntil) return {ok:false, reason:"locked", entered:entered};
+      if(!/^[0-9]$/.test(digit)) return {ok:false, reason:"bad_digit", entered:entered};
+      if(entered.length >= 4) return {ok:false, reason:"full", entered:entered};
+      entered += digit;
+      return {ok:true, reason:"typed", entered:entered};
+    },
+    backspace: function(){ entered = entered.slice(0, -1); return entered; },
+    clear: function(){ entered = ""; return entered; },
+    submit: function(now){
+      now = now || Date.now();
+      if(now < lockedUntil) return {ok:false, reason:"locked", attempts:attempts};
+      if(entered.length < 4) return {ok:false, reason:"short", attempts:attempts};
+      if(entered === DEMO_PIN){ entered = ""; attempts = 0; return {ok:true, reason:"correct", attempts:0}; }
+      entered = ""; attempts++;
+      if(attempts >= 3){ lockedUntil = now + 15000; attempts = 0;
+        return {ok:false, reason:"locked_now", attempts:3, lockSeconds:15}; }
+      return {ok:false, reason:"wrong", attempts:attempts};
+    },
+    entered: function(){ return entered; },
+    isLocked: function(now){ return (now || Date.now()) < lockedUntil; },
+    reset: function(){ entered = ""; attempts = 0; lockedUntil = 0; }
+  };
+}
+/*PURE-END*/
+
+/* ============================================================
+   UI + CAMERA — video browser se bahar nahi jati.
+   Pehle browser ka FaceDetector, warna MediaPipe (CDN).
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+var pin = createPinPad();
+var simulator = createSimulator();
+var tracker = createGuardTracker("normal");
+var panic = false;           /* H key wala manual hide */
+var cam = {stream:null, detector:null, kind:null, loopId:null, busy:false, latestFaces:[]};
+
+function logLine(text, cls){
+  var el = $("log");
+  var time = new Date().toLocaleTimeString("en-GB");
+  var div = document.createElement("div");
+  if(cls) div.className = cls;
+  div.textContent = "[" + time + "] " + text;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+function camStatus(text, cls){
+  var el = $("cam-status"); el.textContent = text; el.className = cls || "";
+  el.id = "cam-status";
+}
+function camPill(text, cls){
+  var el = $("cam-pill"); el.textContent = text; el.className = cls || "";
+  el.id = "cam-pill";
+}
+
+/* ---------- PIN pad ---------- */
+function renderDots(){
+  var n = pin.entered().length;
+  var dots = $("dots").children;
+  for(var i = 0; i < dots.length; i++){
+    dots[i].className = "dotpin" + (i < n ? " filled" : "");
+  }
+}
+function pinMsg(text, cls){
+  var el = $("pin-msg"); el.textContent = text; el.className = cls || "";
+  el.id = "pin-msg";
+}
+function buildPad(){
+  var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫","", "Enter", ""];
+  var pad = $("pad"); pad.innerHTML = "";
+  keys.forEach(function(k){
+    if(k === ""){ pad.appendChild(document.createElement("span")); return; }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k === "C" ? "Clear" : k;
+    b.className = "key" + (k === "Enter" ? " enter action" :
+      (k === "C" || k === "⌫") ? " action" : "");
+    if(k === "Enter") b.style.gridColumn = "1 / -1";
+    b.addEventListener("click", function(){ pressKey(k); });
+    pad.appendChild(b);
+  });
+}
+function pressKey(k){
+  if(tracker.isBlurred() || panic){
+    logLine("PIN dabana roka gaya — screen chhupi hui hai", "w");
+    return;
+  }
+  if(k === "C"){ pin.clear(); renderDots(); pinMsg("Demo PIN: 2468"); return; }
+  if(k === "⌫"){ pin.backspace(); renderDots(); return; }
+  if(k === "Enter"){
+    var r = pin.submit();
+    renderDots();
+    if(r.ok){ pinMsg("✅ PIN sahi hai (dummy) — demo mukammal!", "ok");
+      logLine("Sahi demo PIN likha gaya", "i"); }
+    else if(r.reason === "short") pinMsg("Pehle 4 digit poore karo", "bad");
+    else if(r.reason === "locked_now"){ pinMsg("⛔ 3 dafa ghalat — pad 15 second band hai", "bad");
+      logLine("3 ghalat PIN — pad 15 second lock", "b"); }
+    else if(r.reason === "locked") pinMsg("⛔ Pad abhi lock hai, thora intezar karo", "bad");
+    else { pinMsg("❌ PIN ghalat hai (" + r.attempts + "/3) — demo PIN 2468 hai", "bad");
+      logLine("Ghalat PIN koshish " + r.attempts + "/3", "w"); }
+    return;
+  }
+  var p = pin.press(k);
+  if(p.reason === "locked") pinMsg("⛔ Pad abhi lock hai, thora intezar karo", "bad");
+  renderDots();
+}
+$("btn-reset-pin").addEventListener("click", function(){
+  pin.reset(); renderDots(); pinMsg("Demo PIN: 2468");
+  logLine("PIN pad dobara shuru kiya gaya", "i");
+});
+
+/* ---------- Guard halat screen par ---------- */
+function applyGuard(decision, source){
+  var res = tracker.update(decision);
+  renderGuard(decision, res, source);
+  return res;
+}
+function renderGuard(decision, res, source){
+  var blurred = res.blurred || panic;
+  $("pin-screen").className = blurred ? "blurred" : "";
+  $("guard-overlay").className = blurred ? "" : "hidden";
+  $("guard-overlay").id = "guard-overlay";
+  $("stat-blurs").textContent = res.blurCount;
+  $("stat-state").textContent = blurred ? "CHHUPI" : "SAAF";
+  $("stat-faces").textContent = decision ? decision.count : "—";
+  var banner = $("guard-banner");
+  if(blurred){
+    banner.className = "bad"; banner.id = "guard-banner";
+    banner.textContent = "🚨 " + (panic
+      ? "Panic button se screen chhupai gayi hai — wapas lane ke liye H ya button dobara dabao."
+      : decision.message + " Screen blur kar di gayi hai, PIN band hai.");
+    $("overlay-title").textContent = panic ? "Screen tum ne chhupai hai" : "Koi peeche dekh raha hai!";
+    $("overlay-desc").textContent = panic
+      ? "Wapas lane ke liye H key ya “Abhi Chhupao” button dobara dabao."
+      : "Banda hat jaye to screen khud wapas saaf ho jayegi. PIN abhi nahi likha ja sakta.";
+  }else{
+    banner.className = ""; banner.id = "guard-banner";
+    banner.textContent = "✅ Guard ON hai (" + source + ") — sirf tumhara chehra hai, PIN likh sakte ho.";
+  }
+  if(res.changed){
+    logLine(blurred ? "Screen CHHUPAI gayi: " + decision.message
+                    : "Screen wapas SAAF ho gayi — sirf owner hai",
+            blurred ? "b" : "i");
+  }
+}
+
+/* ---------- Simulate (TEST) + panic ---------- */
+$("btn-simulate").addEventListener("click", function(){
+  var on = simulator.toggle();
+  this.textContent = on ? "🧪 TEST Band Karo (dusra banda gaya)"
+                        : "🧪 TEST: Dusra Banda Simulate Karo";
+  if(on){
+    logLine("TEST simulate ON — ye asal camera detection nahi hai", "w");
+    camPill("🧪 TEST mode — dusra banda farz kiya gaya hai", "warn");
+    /* Test mein foran dikhana hai, is liye frames ka intezar nahi */
+    var d = simulator.decision();
+    var opt = SENSITIVITY[$("sensitivity").value] || SENSITIVITY.normal;
+    var res = null;
+    for(var i = 0; i < opt.confirmFrames; i++) res = tracker.update(d);
+    renderGuard(d, res, "TEST simulate");
+  }else{
+    logLine("TEST simulate OFF", "i");
+    if(cam.stream){ /* asal camera loop khud sambhal lega */ }
+    else{
+      var safe = {blur:false, reason:"owner_only", count:1, close:false,
+        message:"Sirf tumhara chehra hai — screen saaf hai"};
+      var opt2 = SENSITIVITY[$("sensitivity").value] || SENSITIVITY.normal;
+      var res2 = null;
+      for(var j = 0; j < opt2.clearFrames; j++) res2 = tracker.update(safe);
+      camPill("📷 Camera OFF — TEST band ho gaya", "");
+      renderGuard(safe, res2, "TEST band");
+      $("guard-banner").className = "idle"; $("guard-banner").id = "guard-banner";
+      $("guard-banner").textContent = "🛡️ Guard OFF hai — camera ON karo ya TEST button dabao.";
+      $("stat-state").textContent = "OFF"; $("stat-faces").textContent = "—";
+    }
+  }
+});
+function togglePanic(){
+  panic = !panic;
+  $("btn-hide").textContent = panic ? "👀 Screen Wapas Dikhao (H)" : "🙈 Abhi Chhupao (H)";
+  logLine(panic ? "Panic hide ON (manual)" : "Panic hide OFF", panic ? "w" : "i");
+  var d = simulator.isOn() ? simulator.decision()
+    : {blur:tracker.isBlurred(), reason:"manual", count:1, close:false,
+       message:"Manual hide"};
+  renderGuard(d, {blurred:tracker.isBlurred(), changed:false,
+    blurCount:Number($("stat-blurs").textContent) || 0}, "manual");
+  if(!panic && !cam.stream && !simulator.isOn()){
+    $("guard-banner").className = "idle"; $("guard-banner").id = "guard-banner";
+    $("guard-banner").textContent = "🛡️ Guard OFF hai — camera ON karo ya TEST button dabao.";
+    $("stat-state").textContent = "OFF";
+  }
+}
+$("btn-hide").addEventListener("click", togglePanic);
+document.addEventListener("keydown", function(e){
+  if(e.key && e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) togglePanic();
+});
+$("sensitivity").addEventListener("change", function(){
+  tracker = createGuardTracker(this.value);
+  logLine("Sensitivity: " + this.value, "i");
+});
+
+/* ---------- Camera + face detection ---------- */
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+async function ensureDetector(){
+  if(cam.detector) return true;
+  if(window.FaceDetector){
+    try{
+      cam.detector = new window.FaceDetector({maxDetectedFaces:4, fastMode:true});
+      cam.kind = "native"; return true;
+    }catch(e){ /* MediaPipe try karo */ }
+  }
+  try{
+    if(!window.FaceDetection){
+      await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js");
+    }
+    var fd = new window.FaceDetection({locateFile:function(file){
+      return "https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/" + file;
+    }});
+    fd.setOptions({model:"short", minDetectionConfidence:0.5});
+    fd.onResults(function(res){
+      cam.latestFaces = (res.detections || []).map(function(d){
+        var b = d.boundingBox;
+        /* Mirror preview jaisa: x ulta karo */
+        return {x:1-(b.xCenter + b.width/2), y:b.yCenter - b.height/2,
+                w:b.width, h:b.height};
+      });
+    });
+    cam.detector = fd; cam.kind = "mediapipe"; return true;
+  }catch(e){ return false; }
+}
+async function detectFaces(){
+  var video = $("cam-video");
+  if(!cam.detector || video.readyState < 2 || !video.videoWidth) return [];
+  if(cam.kind === "native"){
+    var found = await cam.detector.detect(video);
+    return found.map(function(f){
+      var b = f.boundingBox;
+      return {x:1-(b.x + b.width)/video.videoWidth, y:b.y/video.videoHeight,
+              w:b.width/video.videoWidth, h:b.height/video.videoHeight};
+    });
+  }
+  await cam.detector.send({image:video});
+  return cam.latestFaces;
+}
+function drawFaceBoxes(faces, ok){
+  var cv = $("cam-box"), video = $("cam-video");
+  cv.width = video.clientWidth; cv.height = video.clientHeight;
+  var ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.lineWidth = 3;
+  faces.forEach(function(f, i){
+    ctx.strokeStyle = ok ? "#34d399" : (i === 0 ? "#f59e0b" : "#f87171");
+    ctx.strokeRect(f.x*cv.width, f.y*cv.height, f.w*cv.width, f.h*cv.height);
+  });
+}
+async function camTick(){
+  if(cam.busy || !cam.stream) return;
+  cam.busy = true;
+  try{
+    if(simulator.isOn()){ return; }  /* TEST mode camera par bhaari hai */
+    var faces = cam.detector ? await detectFaces() : [];
+    if(!cam.detector){
+      camPill("📷 Camera ON — detection load nahi hua, guard kaam nahi kar raha", "warn");
+      return;
+    }
+    var decision = decideGuard(faces, $("sensitivity").value);
+    drawFaceBoxes(faces, !decision.blur);
+    camPill(
+      decision.count === 0 ? "📷 Chehra nazar nahi aa raha" :
+      decision.count > 1 ? "📷 " + decision.count + " chehre — peeche koi hai!" :
+      decision.blur ? "📷 Chehra bohat qareeb hai" : "📷 Sirf tumhara chehra ✅",
+      decision.blur ? "bad" : "ok");
+    applyGuard(decision, "camera");
+  }catch(e){
+    /* Ek frame fail ho to agli frame try hogi, jhooti warning nahi */
+  }finally{ cam.busy = false; }
+}
+$("btn-cam").addEventListener("click", async function(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    camStatus("❌ Is browser mein camera support nahi hai. Chrome/Edge istemal karo, ya TEST button se demo chalao.", "bad");
+    return;
+  }
+  this.disabled = true;
+  camStatus("Camera ki ijazat maang raha hoon — browser mein Allow karo...", "wait");
+  try{
+    cam.stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
+  }catch(e){
+    this.disabled = false;
+    camStatus("❌ Camera permission nahi mili. Address bar mein camera icon se Allow karo, phir dobara try karo. Tab tak TEST button se demo dikha sakte ho.", "bad");
+    logLine("Camera permission nahi mili", "b");
+    return;
+  }
+  var video = $("cam-video");
+  video.srcObject = cam.stream;
+  video.className = ""; video.id = "cam-video";
+  $("cam-empty").className = "hidden"; $("cam-empty").id = "cam-empty";
+  $("cam-box").className = ""; $("cam-box").id = "cam-box";
+  $("btn-cam").className = "hidden"; $("btn-cam").id = "btn-cam";
+  $("btn-cam-off").className = "btn ghost"; $("btn-cam-off").id = "btn-cam-off";
+  cam.stream.getVideoTracks().forEach(function(track){
+    track.addEventListener("ended", function(){
+      logLine("Camera band ho gaya", "b");
+      camPill("📷 Camera band ho gaya", "bad");
+    });
+  });
+  camStatus("Camera mil gaya. Face detection load ho raha hai...", "wait");
+  if(!await ensureDetector()){
+    camStatus("⚠️ Face detection load nahi hua (internet check karo). Camera preview chalega lekin guard kaam nahi karega — jhooti warning nahi di jayegi. TEST button se blur dikha sakte ho.", "wait");
+    camPill("📷 Camera ON — detection load nahi hua", "warn");
+    logLine("Face detection load nahi hua", "w");
+  }else{
+    camStatus("✅ Camera + face detection ready hai (" +
+      (cam.kind === "native" ? "browser FaceDetector" : "MediaPipe") +
+      "). Seedha camera ki taraf dekho, chehre par hara box ana chahiye. Phir kisi ko peeche khara karo — screen blur ho jayegi.", "ok");
+    logLine("Camera guard ON (" + cam.kind + ")", "i");
+  }
+  if(cam.loopId) clearInterval(cam.loopId);
+  cam.loopId = setInterval(camTick, 200);
+});
+$("btn-cam-off").addEventListener("click", function(){
+  if(cam.loopId){ clearInterval(cam.loopId); cam.loopId = null; }
+  if(cam.stream){ cam.stream.getTracks().forEach(function(t){ t.stop(); }); cam.stream = null; }
+  var video = $("cam-video"); video.srcObject = null;
+  video.className = "hidden"; video.id = "cam-video";
+  $("cam-empty").className = "camempty"; $("cam-empty").id = "cam-empty";
+  $("cam-box").className = "hidden"; $("cam-box").id = "cam-box";
+  $("btn-cam").className = "btn"; $("btn-cam").disabled = false; $("btn-cam").id = "btn-cam";
+  $("btn-cam-off").className = "btn ghost hidden"; $("btn-cam-off").id = "btn-cam-off";
+  tracker.reset();
+  $("pin-screen").className = ""; $("pin-screen").id = "pin-screen";
+  $("guard-overlay").className = "hidden"; $("guard-overlay").id = "guard-overlay";
+  camPill("📷 Camera OFF", "");
+  camStatus("Camera band kar diya gaya hai. Video kahin save nahi hui.", "");
+  $("guard-banner").className = "idle"; $("guard-banner").id = "guard-banner";
+  $("guard-banner").textContent = "🛡️ Guard OFF hai — camera ON karo ya TEST button dabao.";
+  $("stat-state").textContent = "OFF"; $("stat-faces").textContent = "—";
+  logLine("Camera band kiya gaya", "i");
+});
+
+buildPad();
+renderDots();
+logLine("Shoulder Surfing Guard ready hai — camera ON karo ya TEST button dabao", "i");
+</script>
+</body>
+</html>
