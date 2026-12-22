@@ -46,7 +46,7 @@
   #cam-pill.ok{color:var(--green)} #cam-pill.warn{color:var(--amber)} #cam-pill.bad{color:var(--red)}
   #cam-status{margin-top:11px;font-size:13.5px;line-height:1.6;color:var(--muted)}
   #cam-status.ok{color:var(--green)} #cam-status.bad{color:var(--red)} #cam-status.wait{color:var(--amber)}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-top:14px}
   .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
   .stat .n{font-size:24px;font-weight:800;color:var(--teal2)}
   .stat .l{color:var(--muted);font-size:11px;margin-top:3px;text-transform:uppercase;letter-spacing:.5px;line-height:1.4}
@@ -58,6 +58,21 @@
   .screenwrap{position:relative;border-radius:20px;overflow:hidden}
   #pin-screen{background:linear-gradient(170deg,#0f2242,#0a2e35);border:1px solid var(--line);border-radius:20px;padding:22px 20px 20px;transition:filter .18s ease;text-align:center}
   #pin-screen.blurred{filter:blur(16px) brightness(.75);pointer-events:none;user-select:none}
+  #pin-screen.shield-pixelate{filter:blur(7px) contrast(1.35) saturate(.4) brightness(.8)}
+  #pin-screen.shield-blackout{filter:brightness(0);pointer-events:none;user-select:none}
+  #shield-pattern{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:20px}
+  #shield-pattern.pixelate{background:
+    repeating-conic-gradient(#0f2242 0% 25%,#14b8a6 0% 50%) 0 0/28px 28px,
+    repeating-conic-gradient(rgba(245,158,11,.85) 0% 25%,rgba(220,38,38,.85) 0% 50%) 14px 14px/28px 28px;
+    opacity:.93}
+  #shield-pattern.blackout{background:#000;opacity:1}
+  #shield-pattern.blur{background:rgba(6,16,31,.18)}
+  #gaze-pill{padding:9px 13px;font-size:13px;font-weight:700;text-align:center;background:#0a2e35;color:var(--teal2);line-height:1.5;border-top:1px solid var(--line)}
+  #gaze-pill.warn{color:var(--amber)} #gaze-pill.bad{color:var(--red)}
+  .checkrow{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}
+  .checkrow input{width:18px;height:18px;accent-color:var(--teal)}
+  #stats-chart{width:100%;height:250px;display:block;background:var(--navy);border:1px solid var(--line);border-radius:12px}
+  .chartnote{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.55}
   .bank{font-size:12px;letter-spacing:2px;color:var(--teal2);font-weight:700;text-transform:uppercase}
   .acct{color:var(--muted);font-size:12.5px;margin-top:5px}
   .balance{font-size:27px;font-weight:800;margin:12px 0 2px}
@@ -122,6 +137,7 @@
         <video id="cam-video" class="hidden" autoplay playsinline muted></video>
         <canvas id="cam-box" class="hidden"></canvas>
         <div id="cam-pill">📷 Camera OFF</div>
+        <div id="gaze-pill">👀 Gaze / sar ki direction: camera ON karo to andaaza lagega (ye eye-tracking nahi hai)</div>
       </div>
       <div id="cam-status">Camera ON karne se pehle PIN screen test button se bhi check kar sakte ho.</div>
 
@@ -139,6 +155,14 @@
             <option value="strict">Strict — foran blur</option>
           </select>
         </div>
+        <div>
+          <label for="shield-mode">Screen Shield Mode</label>
+          <select id="shield-mode">
+            <option value="blur" selected>🌫️ Blur — dhundla</option>
+            <option value="pixelate">🧩 Pixelate — mosaic blocks</option>
+            <option value="blackout">⬛ Blackout — poori kaali</option>
+          </select>
+        </div>
         <button class="btn warnbtn" id="btn-simulate">🧪 TEST: Dusra Banda Simulate Karo</button>
         <button class="btn danger" id="btn-hide">🙈 Abhi Chhupao (H)</button>
       </div>
@@ -153,6 +177,8 @@
         <div class="stat"><div class="n" id="stat-faces">—</div><div class="l">Chehre abhi</div></div>
         <div class="stat"><div class="n" id="stat-blurs">0</div><div class="l">Dafa screen chhupi</div></div>
         <div class="stat"><div class="n" id="stat-state">OFF</div><div class="l">Guard halat</div></div>
+        <div class="stat"><div class="n" id="stat-shuffles">0</div><div class="l">Keypad shuffles</div></div>
+        <div class="stat"><div class="n" id="stat-events">0</div><div class="l">Events record</div></div>
       </div>
 
       <div class="log" id="log"></div>
@@ -163,7 +189,13 @@
       <h2><span class="dot">2.</span> Demo PIN Screen</h2>
       <p class="hint">Ye ATM / mobile banking jaisi <b>dummy</b> screen hai. Demo PIN hai <b>2468</b> —
       ye asal PIN nahi hai, aur apna asal PIN yahan kabhi mat likhna. PIN likhte hue dusra banda aye to
-      ye poori screen blur ho jayegi.</p>
+      ye poori screen shield mode (blur / pixelate / blackout) se chhup jayegi.
+      <b>Random keypad ON hai:</b> har digit dabane ke baad numberon ki jagah badal jati hai, taake
+      peeche wala sirf haath ki position dekh kar PIN na samajh sake. Clear / Enter ki jagah wahi rehti hai.</p>
+      <label class="checkrow no-print" style="margin-bottom:14px">
+        <input type="checkbox" id="random-keypad" checked>
+        🔀 Random keypad — har entry par digits shuffle karo
+      </label>
 
       <div class="phone">
         <div class="notch"></div>
@@ -181,6 +213,7 @@
             <div id="pin-msg">Demo PIN: 2468</div>
             <div class="pad" id="pad"></div>
           </div>
+          <div id="shield-pattern" class="hidden"></div>
           <div id="guard-overlay" class="hidden">
             <div class="eye">🙈</div>
             <div class="t" id="overlay-title">Screen chhupa di gayi hai</div>
@@ -196,7 +229,22 @@
   </div>
 
   <section class="card">
-    <h2><span class="dot">3.</span> Ye kaam kaise karta hai?</h2>
+    <h2><span class="dot">3.</span> Stats Chart + Event Report</h2>
+    <p class="hint">Har ahem waqia (screen chhupi, dusra banda, panic, TEST, ghalat/sahi PIN, gaze direction
+    badli) waqt ke sath record hota hai — <b>PIN ke digit kabhi record nahi hote</b>, video bhi nahi.
+    Chart inhi events ki ginti dikhata hai. Report download karke sir ko saboot ke tor par dikha sakte ho.</p>
+    <canvas id="stats-chart" width="900" height="250" aria-label="Event stats chart"></canvas>
+    <p class="chartnote">Chart sirf is session ke events ka hai. Page refresh karne se record saaf ho jata hai
+    (koi server / storage nahi hai) — is liye demo ke baad report download kar lena.</p>
+    <div class="row no-print">
+      <button class="btn" id="btn-report">⬇️ Event Report Download Karo (.txt)</button>
+      <button class="btn ghost" id="btn-csv">⬇️ Events CSV Download Karo</button>
+      <button class="btn ghost" id="btn-clear-events">Record Saaf Karo</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot">4.</span> Ye kaam kaise karta hai?</h2>
     <p class="hint">Har feature ki wajah — sir poochhe to yehi bolna hai.</p>
     <div class="rules">
       <div class="rule"><b>👥 Chehron ki ginti</b>Camera har thori der mein chehre ginata hai. 1 chehra = sirf tum, screen saaf. 2 ya zyada = koi peeche dekh raha hai, screen blur. Shoulder surfing ka asal khatra hi dusra banda hai.</div>
@@ -207,11 +255,16 @@
       <div class="rule"><b>🔒 Privacy by design</b>Video browser se bahar nahi jati, recording nahi hoti, chehra pehchana nahi jata — sirf ginti hoti hai. Security tool khud privacy ka masla nahi banna chahiye.</div>
       <div class="rule"><b>🧪 Test button</b>Camera ya dusra banda na ho to bhi demo chal sake. Is par saaf TEST likha hai taake koi isay asal detection na samjhe.</div>
       <div class="rule"><b>🔢 Dummy PIN + lock</b>Asal PIN kabhi demo mein nahi likhte. 3 dafa ghalat PIN par pad 15 second band ho jata hai, jaise asal ATM mein hota hai.</div>
+      <div class="rule"><b>👀 Gaze / head-pose andaaza</b>Naak aur aankhon ke landmarks se andaaza lagta hai ke sar left, right, down ya center dekh raha hai. Peeche wala center/down dekh raha ho to wo screen ki taraf dekh raha hai — khatra zyada. Lekin banda nazar pher le tab bhi screen chhupi rehti hai, kyunke wo ek second mein wapas dekh sakta hai.</div>
+      <div class="rule"><b>🛡️ Teen shield modes</b>Blur (dhundla), Pixelate (mosaic blocks) aur Blackout (poori kaali screen). Blackout sab se sakht hai, blur sab se naram — jagah ke hisab se chuno. Teeno mein PIN dabana band rehta hai.</div>
+      <div class="rule"><b>🔀 Random keypad</b>Har digit ke baad numberon ki jagah shuffle ho jati hai. Peeche wala sirf ungli ki position yaad karke PIN nahi nikaal sakta. Qeemat ye hai ke PIN likhna thora sust ho jata hai.</div>
+      <div class="rule"><b>📊 Stats chart</b>Kitni dafa screen chhupi, kitni dafa dusra banda aya, kitni dafa ghalat PIN laga — sab chart mein nazar ata hai. Andaze ki bajaye ginti se pata chalta hai guard kitna kaam kar raha hai.</div>
+      <div class="rule"><b>⬇️ Event report export</b>Poora record waqt ke sath .txt report aur .csv file mein download ho jata hai. Is mein PIN ke digit aur video kabhi nahi hote — sirf waqia aur us ki wajah.</div>
     </div>
   </section>
 
   <section class="card">
-    <h2><span class="dot">4.</span> Honest Limits — ye kya nahi kar sakta</h2>
+    <h2><span class="dot">5.</span> Honest Limits — ye kya nahi kar sakta</h2>
     <p class="hint">Ye baatein chhupani nahi hain, sir ko khud batani hain.</p>
     <div class="limit">
       ⚠️ <b>Camera ke frame se bahar wala banda nazar nahi ayega.</b> Jo banda side par khara hai ya camera ke
@@ -224,6 +277,17 @@
       wala banda ek digit dekh sakta hai. Is liye PIN dots mein asal digit kabhi dikhta hi nahi.<br>
       ⚠️ <b>Internet chahiye</b> pehli dafa face-detection model load karne ke liye (agar browser mein built-in
       FaceDetector na ho). Model load na ho to page saaf bata deta hai, jhooti warning nahi deta.<br>
+      ⚠️ <b>Gaze sirf andaaza hai, eye-tracking nahi.</b> Ye naak/aankhon ki jagah se sar ki direction ka
+      andaaza lagata hai. Aankhein sar ghumaye baghair bhi idhar udhar dekh sakti hain, is liye "left dekh
+      raha hai" ka matlab ye nahi ke wo screen nahi dekh sakta. Landmarks na milein to sirf chehre ke box ki
+      position se kamzor andaaza lagta hai aur page par confidence kam likha ata hai.<br>
+      ⚠️ <b>Pixelate mode</b> screen ke upar mosaic pattern ki teh hai, asal tasveer ko pixelate karna nahi —
+      maqsad sirf ye hai ke balance aur PIN parha na ja sake. Blackout is se zyada sakht hai.<br>
+      ⚠️ <b>Random keypad</b> sirf position dekhne wale ko rokta hai. Jo banda screen saaf dekh raha hai wo
+      dabta hua digit phir bhi dekh lega — is liye shield/blur phir bhi zaroori hai. Shuffle se PIN sust bhi
+      likha jata hai, ye is ki qeemat hai.<br>
+      ⚠️ <b>Report sirf is session ki hai</b> aur browser ke andar rehti hai; refresh par saaf ho jati hai.
+      Is mein PIN digit/video nahi hota, lekin waqt aur waqiat hote hain — report jis ko bhejo, soch kar bhejo.<br>
       ⚠️ Ye ek <b>awareness / demo project</b> hai, asal bank app ki hifazat nahi. Asal hifazat: PIN likhte hue
       dusre haath se screen dhako aur aas paas dekho.
     </div>
@@ -258,7 +322,7 @@ function decideGuard(faces, sensitivity){
   faces = (faces || []).filter(function(f){ return f && f.w > 0 && f.h > 0; });
   var count = faces.length;
   if(count === 0){
-    return {blur:true, reason:"no_face", count:0, close:false,
+    return {blur:true, reason:"no_face", count:0, close:false, gaze:analyzeGaze(faces),
       message:"Chehra nazar nahi aa raha — screen chhupa di hai"};
   }
   if(count >= 2){
@@ -267,17 +331,17 @@ function decideGuard(faces, sensitivity){
     var behind = sorted.slice(1);
     var close = behind.some(function(f){ return isCloseFace(f, opt); });
     return {blur:true, reason: close ? "close_behind" : "second_person",
-      count:count, close:close,
+      count:count, close:close, gaze:analyzeGaze(faces),
       message: close
         ? "Koi bohat qareeb peeche khara dekh raha hai!"
         : "Dusra banda peeche nazar aya hai!"};
   }
   var only = faces[0];
   if(faceArea(only) >= opt.hugeArea || (only.w || 0) >= opt.hugeWidth){
-    return {blur:true, reason:"too_close", count:1, close:true,
+    return {blur:true, reason:"too_close", count:1, close:true, gaze:analyzeGaze(faces),
       message:"Chehra camera se bohat zyada qareeb hai — peeche ka nazar nahi aa raha"};
   }
-  return {blur:false, reason:"owner_only", count:1, close:false,
+  return {blur:false, reason:"owner_only", count:1, close:false, gaze:analyzeGaze(faces),
     message:"Sirf tumhara chehra hai — screen saaf hai"};
 }
 /* Lagatar frames ki tasdeeq: ek frame ki ghalti par flicker nahi */
@@ -353,6 +417,270 @@ function createPinPad(){
     reset: function(){ entered = ""; attempts = 0; lockedUntil = 0; }
   };
 }
+
+/* ---- Head pose / gaze direction andaaza ----
+   Landmarks (aankhein + naak + munh) se sar ki direction ka ANDAAZA.
+   Ye eye-tracking NAHI hai: aankhein sar ghumaye baghair bhi dekh sakti hain.
+   Landmarks na hon to chehre ke box ki position se kamzor andaaza (confidence kam). */
+function clampNum(v, lo, hi){ v = Number(v); if(!isFinite(v)) return lo; return Math.max(lo, Math.min(hi, v)); }
+var GAZE_LABELS = {
+  center:"Center — screen ki taraf", left:"Left — baayein taraf",
+  right:"Right — daayein taraf", down:"Down — neeche (PIN/screen ki taraf)",
+  unknown:"Unknown — andaaza nahi laga"
+};
+function validPoint(pt){ return pt && isFinite(pt.x) && isFinite(pt.y); }
+function normalizeLandmarks(face){
+  if(!face || !face.landmarks) return null;
+  var lm = face.landmarks, out = null;
+  if(Array.isArray(lm)){
+    /* MediaPipe tartib: [rightEye, leftEye, noseTip, mouthCenter, ...]
+       ya [{type:"eye"/"nose"/"mouth", x, y}, ...] */
+    if(lm.length && lm[0] && lm[0].type){
+      var eyes = lm.filter(function(p){ return p.type === "eye" && validPoint(p); });
+      var nose = lm.filter(function(p){ return p.type === "nose" && validPoint(p); })[0];
+      var mouth = lm.filter(function(p){ return p.type === "mouth" && validPoint(p); })[0];
+      if(eyes.length >= 2 && nose)
+        out = {leftEye:eyes[0], rightEye:eyes[1], nose:nose, mouth:mouth || null};
+    }else if(lm.length >= 3 && validPoint(lm[0]) && validPoint(lm[1]) && validPoint(lm[2])){
+      out = {rightEye:lm[0], leftEye:lm[1], nose:lm[2],
+             mouth: validPoint(lm[3]) ? lm[3] : null};
+    }
+  }else if(validPoint(lm.leftEye) && validPoint(lm.rightEye) && validPoint(lm.nose)){
+    out = {leftEye:lm.leftEye, rightEye:lm.rightEye, nose:lm.nose,
+           mouth: validPoint(lm.mouth) ? lm.mouth : null};
+  }
+  return out;
+}
+function estimateGaze(face){
+  if(!face || !(face.w > 0) || !(face.h > 0)){
+    return {direction:"unknown", label:GAZE_LABELS.unknown, yaw:0, pitch:0,
+      confidence:0, method:"none", likelyLookingAtScreen:false,
+      note:"Chehra hi nahi mila"};
+  }
+  var lm = normalizeLandmarks(face);
+  var centerX = (face.x || 0) + face.w/2, centerY = (face.y || 0) + face.h/2;
+  if(lm){
+    var eyeMidX = (lm.leftEye.x + lm.rightEye.x)/2;
+    var eyeMidY = (lm.leftEye.y + lm.rightEye.y)/2;
+    var eyeDist = Math.abs(lm.rightEye.x - lm.leftEye.x);
+    if(eyeDist >= 0.01){
+      /* Sar ghume to naak aankhon ke darmiyan se usi taraf hat jati hai */
+      var yaw = clampNum(((lm.nose.x - eyeMidX)/eyeDist) * 1.5, -1, 1);
+      var pitch;
+      if(lm.mouth && (lm.mouth.y - eyeMidY) > 0.01){
+        /* Seedha sar: naak aankhon aur munh ke taqreeban darmiyan (ratio ~0.5).
+           Neeche jhuke to ratio barhta hai. */
+        pitch = clampNum((((lm.nose.y - eyeMidY)/(lm.mouth.y - eyeMidY)) - 0.5) * 2, -1, 1);
+      }else{
+        pitch = clampNum((((lm.nose.y - eyeMidY)/face.h) - 0.20) * 3, -1, 1);
+      }
+      var direction = "center";
+      if(pitch > 0.35 && pitch >= Math.abs(yaw) * 0.8) direction = "down";
+      else if(yaw > 0.30) direction = "right";
+      else if(yaw < -0.30) direction = "left";
+      else if(pitch > 0.35) direction = "down";
+      return {direction:direction, label:GAZE_LABELS[direction],
+        yaw:Math.round(yaw*100)/100, pitch:Math.round(pitch*100)/100,
+        confidence: lm.mouth ? 0.85 : 0.7, method:"landmarks",
+        likelyLookingAtScreen: direction === "center" || direction === "down",
+        note:"Landmarks se sar ki direction ka andaaza — eye-tracking nahi"};
+    }
+  }
+  /* Box-only fallback: sirf chehre ki position hai, asal gaze nahi */
+  var bYaw = clampNum((centerX - 0.5) * 2, -1, 1);
+  var bPitch = clampNum((centerY - 0.45) * 2, -1, 1);
+  var bDir = "center";
+  if(centerY > 0.68 && bPitch >= Math.abs(bYaw)) bDir = "down";
+  else if(centerX < 0.35) bDir = "left";
+  else if(centerX > 0.65) bDir = "right";
+  else if(centerY > 0.68) bDir = "down";
+  return {direction:bDir, label:GAZE_LABELS[bDir],
+    yaw:Math.round(bYaw*100)/100, pitch:Math.round(bPitch*100)/100,
+    confidence:0.25, method:"box",
+    likelyLookingAtScreen: bDir === "center" || bDir === "down",
+    note:"Landmarks nahi mile — sirf chehre ke box ki position se kamzor andaaza"};
+}
+function analyzeGaze(faces){
+  faces = (faces || []).filter(function(f){ return f && f.w > 0 && f.h > 0; });
+  if(!faces.length)
+    return {owner:null, behind:[], anyBehindLooking:false,
+      summary:"Koi chehra nahi — gaze ka andaaza nahi"};
+  var sorted = faces.slice().sort(function(a,b){ return faceArea(b) - faceArea(a); });
+  var owner = estimateGaze(sorted[0]);
+  var behind = sorted.slice(1).map(estimateGaze);
+  var anyLooking = behind.some(function(g){ return g.likelyLookingAtScreen; });
+  var summary = "Owner: " + owner.direction;
+  if(behind.length)
+    summary += " | Peeche wala: " + behind.map(function(g){ return g.direction; }).join(", ") +
+      (anyLooking ? " (screen ki taraf dekh raha hai)" : " (abhi screen ki taraf nahi, phir bhi screen chhupi rahegi)");
+  return {owner:owner, behind:behind, anyBehindLooking:anyLooking, summary:summary};
+}
+
+/* ---- Screen privacy shield modes ---- */
+var SHIELD_MODES = {
+  blur:     {key:"blur", label:"Blur — dhundla", cssClass:"shield-blur",
+             desc:"Poori screen dhundli ho jati hai, kuch parha nahi jata"},
+  pixelate: {key:"pixelate", label:"Pixelate — mosaic blocks", cssClass:"shield-pixelate",
+             desc:"Screen par mosaic blocks ki teh aa jati hai, balance/PIN parha nahi jata"},
+  blackout: {key:"blackout", label:"Blackout — poori kaali", cssClass:"shield-blackout",
+             desc:"Screen poori kaali ho jati hai — sab se sakht mode"}
+};
+function normalizeShieldMode(mode){
+  return SHIELD_MODES[mode] ? mode : "blur";
+}
+function shieldInfo(mode){ return SHIELD_MODES[normalizeShieldMode(mode)]; }
+
+/* ---- Random PIN keypad: har entry par digits shuffle ---- */
+function shuffleDigits(rng){
+  rng = typeof rng === "function" ? rng : Math.random;
+  var digits = ["0","1","2","3","4","5","6","7","8","9"];
+  for(var i = digits.length - 1; i > 0; i--){
+    var j = Math.floor(clampNum(rng(), 0, 0.999999) * (i + 1));
+    var tmp = digits[i]; digits[i] = digits[j]; digits[j] = tmp;
+  }
+  return digits;
+}
+function isDigitPermutation(arr){
+  if(!Array.isArray(arr) || arr.length !== 10) return false;
+  return arr.slice().sort().join("") === "0123456789";
+}
+function createKeypadShuffler(enabled, rng){
+  var on = enabled !== false, count = 0;
+  var layout = on ? shuffleDigits(rng) : ["1","2","3","4","5","6","7","8","9","0"];
+  if(on) count = 1;
+  return {
+    layout:function(){ return layout.slice(); },
+    isEnabled:function(){ return on; },
+    shuffleCount:function(){ return count; },
+    shuffle:function(){
+      if(!on) return layout.slice();
+      layout = shuffleDigits(rng); count++;
+      return layout.slice();
+    },
+    /* Har digit entry ke baad bulana hai */
+    afterEntry:function(){ return this.shuffle(); },
+    setEnabled:function(v){
+      on = !!v;
+      if(on){ layout = shuffleDigits(rng); count++; }
+      else layout = ["1","2","3","4","5","6","7","8","9","0"];
+      return layout.slice();
+    }
+  };
+}
+
+/* ---- Event record, stats chart data, report export ----
+   PIN ke digit aur video KABHI record nahi hote — sirf waqia + wajah. */
+function createEventLog(limit){
+  limit = limit > 0 ? limit : 300;
+  var events = [], seq = 0;
+  return {
+    add:function(type, detail, extra, at){
+      seq++;
+      var ev = {seq:seq, time:(at ? new Date(at) : new Date()).toISOString(),
+        type:String(type || "event"), detail:String(detail || ""),
+        reason:(extra && extra.reason) || "", direction:(extra && extra.direction) || ""};
+      events.push(ev);
+      if(events.length > limit) events = events.slice(events.length - limit);
+      return ev;
+    },
+    list:function(){ return events.slice(); },
+    clear:function(){ events = []; },
+    count:function(){ return events.length; }
+  };
+}
+function summarizeEvents(events){
+  events = events || [];
+  var byType = {}, byReason = {}, byDirection = {};
+  events.forEach(function(ev){
+    byType[ev.type] = (byType[ev.type] || 0) + 1;
+    if(ev.reason) byReason[ev.reason] = (byReason[ev.reason] || 0) + 1;
+    if(ev.direction) byDirection[ev.direction] = (byDirection[ev.direction] || 0) + 1;
+  });
+  function reasonCount(){
+    var n = 0;
+    for(var i = 0; i < arguments.length; i++) n += byReason[arguments[i]] || 0;
+    return n;
+  }
+  return {
+    total:events.length, byType:byType, byReason:byReason, byDirection:byDirection,
+    blurEvents:byType.guard_blur || 0,
+    clearEvents:byType.guard_clear || 0,
+    secondPerson:reasonCount("second_person", "close_behind"),
+    closeBehind:byReason.close_behind || 0,
+    noFace:byReason.no_face || 0,
+    tooClose:byReason.too_close || 0,
+    panic:byType.panic_on || 0,
+    simulated:byType.simulate_on || 0,
+    pinWrong:byType.pin_wrong || 0,
+    pinCorrect:byType.pin_correct || 0,
+    pinLocked:byType.pin_locked || 0,
+    gazeLeft:byDirection.left || 0, gazeRight:byDirection.right || 0,
+    gazeDown:byDirection.down || 0, gazeCenter:byDirection.center || 0
+  };
+}
+function buildChartData(events){
+  var s = summarizeEvents(events);
+  var rows = [
+    {key:"blur", label:"Screen chhupi", value:s.blurEvents},
+    {key:"second", label:"Dusra banda", value:s.secondPerson},
+    {key:"close", label:"Qareeb peeche", value:s.closeBehind},
+    {key:"noface", label:"Chehra nahi mila", value:s.noFace},
+    {key:"panic", label:"Panic (H)", value:s.panic},
+    {key:"simulate", label:"TEST simulate", value:s.simulated},
+    {key:"pinwrong", label:"Ghalat PIN", value:s.pinWrong},
+    {key:"pincorrect", label:"Sahi PIN", value:s.pinCorrect},
+    {key:"gazeleft", label:"Gaze left", value:s.gazeLeft},
+    {key:"gazeright", label:"Gaze right", value:s.gazeRight},
+    {key:"gazedown", label:"Gaze down", value:s.gazeDown},
+    {key:"gazecenter", label:"Gaze center", value:s.gazeCenter}
+  ];
+  var max = rows.reduce(function(m,r){ return Math.max(m, r.value); }, 0);
+  rows.forEach(function(r){ r.percent = max ? Math.round(r.value/max*100) : 0; });
+  return {rows:rows, max:max, total:s.total, summary:s};
+}
+function csvEscape(v){
+  v = String(v == null ? "" : v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function eventsToCSV(events){
+  var lines = ["seq,time,type,reason,direction,detail"];
+  (events || []).forEach(function(ev){
+    lines.push([ev.seq, ev.time, ev.type, ev.reason, ev.direction, ev.detail]
+      .map(csvEscape).join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+function buildEventReport(events, meta){
+  meta = meta || {};
+  var chart = buildChartData(events), s = chart.summary;
+  var out = [];
+  out.push("Shoulder Surfing Guard — Event Report");
+  out.push("Usman Akbar | 24MDBCS675 | UET Mardan | Information Security Project");
+  out.push("Generated: " + (meta.generatedAt || new Date().toISOString()));
+  out.push("Shield mode: " + shieldInfo(meta.shieldMode).label +
+           " | Sensitivity: " + (meta.sensitivity || "normal") +
+           " | Random keypad: " + (meta.randomKeypad ? "ON" : "OFF") +
+           " | Keypad shuffles: " + (meta.shuffleCount || 0));
+  out.push("Privacy: is report mein PIN ke digit aur video NAHI hai — sirf waqia, waqt aur wajah hai.");
+  out.push("");
+  out.push("Summary (kul events: " + s.total + ")");
+  chart.rows.forEach(function(r){ out.push("- " + r.label + ": " + r.value); });
+  out.push("");
+  out.push("Events (waqt ke sath)");
+  if(!events || !events.length) out.push("(abhi koi event record nahi hua)");
+  (events || []).forEach(function(ev){
+    out.push(ev.seq + ". [" + ev.time + "] " + ev.type +
+      (ev.reason ? " (" + ev.reason + ")" : "") +
+      (ev.direction ? " [gaze: " + ev.direction + "]" : "") +
+      " — " + ev.detail);
+  });
+  out.push("");
+  out.push("Honest limits: gaze sirf sar ki direction ka andaaza hai, eye-tracking nahi.");
+  out.push("Camera ke frame se bahar wala banda nazar nahi ata. Ye demo/awareness project hai,");
+  out.push("asal bank app ki hifazat nahi. TEST simulate events asal camera detection nahi hain.");
+  return out.join("\n") + "\n";
+}
+
 /*PURE-END*/
 
 /* ============================================================
@@ -364,6 +692,10 @@ var pin = createPinPad();
 var simulator = createSimulator();
 var tracker = createGuardTracker("normal");
 var panic = false;           /* H key wala manual hide */
+var shuffler = createKeypadShuffler(true);
+var eventLog = createEventLog(300);
+var lastGuard = null;        /* shield mode badalne par dobara lagane ke liye */
+var lastOwnerGaze = null;
 var cam = {stream:null, detector:null, kind:null, loopId:null, busy:false, latestFaces:[]};
 
 function logLine(text, cls){
@@ -384,6 +716,59 @@ function camPill(text, cls){
   el.id = "cam-pill";
 }
 
+function recordEvent(type, detail, extra){
+  var ev = eventLog.add(type, detail, extra || {});
+  $("stat-events").textContent = eventLog.count();
+  drawStatsChart();
+  return ev;
+}
+function drawStatsChart(){
+  var cv = $("stats-chart"); if(!cv) return;
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || 900, h = 250;
+  cv.width = w * dpr; cv.height = h * dpr;
+  var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  var chart = buildChartData(eventLog.list());
+  var rows = chart.rows, labelW = 128, valueW = 42;
+  var barX = labelW, barMaxW = Math.max(60, w - labelW - valueW - 18);
+  var rowH = (h - 16) / rows.length;
+  var colors = ["#f87171","#f59e0b","#dc2626","#9db4c8","#f59e0b","#fbbf24",
+                "#f87171","#34d399","#2dd4bf","#2dd4bf","#38bdf8","#14b8a6"];
+  ctx.font = "12px 'Segoe UI', Arial, sans-serif"; ctx.textBaseline = "middle";
+  rows.forEach(function(r, i){
+    var y = 8 + i * rowH, mid = y + rowH/2;
+    ctx.fillStyle = "#9db4c8"; ctx.textAlign = "right";
+    ctx.fillText(r.label, labelW - 8, mid);
+    ctx.fillStyle = "rgba(255,255,255,.07)";
+    ctx.fillRect(barX, y + 2, barMaxW, rowH - 4);
+    if(r.value > 0){
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(barX, y + 2, Math.max(4, barMaxW * r.percent/100), rowH - 4);
+    }
+    ctx.fillStyle = "#e8f1f8"; ctx.textAlign = "left";
+    ctx.fillText(String(r.value), barX + barMaxW + 8, mid);
+  });
+  if(chart.max === 0){
+    ctx.fillStyle = "#9db4c8"; ctx.textAlign = "center";
+    ctx.fillText("Abhi koi event nahi — camera ON karo ya TEST button dabao", w/2, h - 12);
+  }
+}
+function downloadText(filename, content, mime){
+  var blob = new Blob([content], {type:mime || "text/plain;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+function reportMeta(){
+  return {generatedAt:new Date().toISOString(),
+    shieldMode:normalizeShieldMode($("shield-mode").value),
+    sensitivity:$("sensitivity").value,
+    randomKeypad:shuffler.isEnabled(), shuffleCount:shuffler.shuffleCount()};
+}
+
 /* ---------- PIN pad ---------- */
 function renderDots(){
   var n = pin.entered().length;
@@ -397,8 +782,12 @@ function pinMsg(text, cls){
   el.id = "pin-msg";
 }
 function buildPad(){
-  var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫","", "Enter", ""];
+  var d = shuffler.layout();
+  /* Pehli 9 jagah shuffled digits, phir Clear / akhri digit / backspace.
+     Clear aur Enter ki jagah hamesha wahi rehti hai taake pad istemal asan rahe. */
+  var keys = [d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],d[8],"C",d[9],"⌫","Enter"];
   var pad = $("pad"); pad.innerHTML = "";
+  $("stat-shuffles").textContent = shuffler.shuffleCount();
   keys.forEach(function(k){
     if(k === ""){ pad.appendChild(document.createElement("span")); return; }
     var b = document.createElement("button");
@@ -422,22 +811,43 @@ function pressKey(k){
     var r = pin.submit();
     renderDots();
     if(r.ok){ pinMsg("✅ PIN sahi hai (dummy) — demo mukammal!", "ok");
-      logLine("Sahi demo PIN likha gaya", "i"); }
+      logLine("Sahi demo PIN likha gaya", "i");
+      recordEvent("pin_correct", "Sahi dummy PIN likha gaya (digit record nahi hue)"); }
     else if(r.reason === "short") pinMsg("Pehle 4 digit poore karo", "bad");
     else if(r.reason === "locked_now"){ pinMsg("⛔ 3 dafa ghalat — pad 15 second band hai", "bad");
-      logLine("3 ghalat PIN — pad 15 second lock", "b"); }
+      logLine("3 ghalat PIN — pad 15 second lock", "b");
+      recordEvent("pin_locked", "3 ghalat PIN — pad 15 second lock"); }
     else if(r.reason === "locked") pinMsg("⛔ Pad abhi lock hai, thora intezar karo", "bad");
     else { pinMsg("❌ PIN ghalat hai (" + r.attempts + "/3) — demo PIN 2468 hai", "bad");
-      logLine("Ghalat PIN koshish " + r.attempts + "/3", "w"); }
+      logLine("Ghalat PIN koshish " + r.attempts + "/3", "w");
+      recordEvent("pin_wrong", "Ghalat PIN koshish " + r.attempts + "/3 (digit record nahi hue)"); }
     return;
   }
   var p = pin.press(k);
   if(p.reason === "locked") pinMsg("⛔ Pad abhi lock hai, thora intezar karo", "bad");
   renderDots();
+  if(p.ok && shuffler.isEnabled()){
+    /* Har entry ke baad digits ki jagah badal do */
+    shuffler.afterEntry(); buildPad();
+  }
 }
 $("btn-reset-pin").addEventListener("click", function(){
   pin.reset(); renderDots(); pinMsg("Demo PIN: 2468");
+  if(shuffler.isEnabled()){ shuffler.shuffle(); buildPad(); }
   logLine("PIN pad dobara shuru kiya gaya", "i");
+});
+$("random-keypad").addEventListener("change", function(){
+  shuffler.setEnabled(this.checked); buildPad();
+  logLine("Random keypad " + (this.checked ? "ON — har entry par shuffle" : "OFF — aam tartib"), "i");
+  recordEvent(this.checked ? "keypad_random_on" : "keypad_random_off",
+    "Random keypad " + (this.checked ? "ON" : "OFF") + " kiya gaya");
+});
+$("shield-mode").addEventListener("change", function(){
+  var info = shieldInfo(this.value);
+  logLine("Shield mode: " + info.label, "i");
+  recordEvent("shield_mode", "Shield mode badla: " + info.label);
+  if(lastGuard) renderGuard(lastGuard.decision,
+    Object.assign({}, lastGuard.res, {changed:false}), lastGuard.source);
 });
 
 /* ---------- Guard halat screen par ---------- */
@@ -446,9 +856,49 @@ function applyGuard(decision, source){
   renderGuard(decision, res, source);
   return res;
 }
+function updateGazePill(decision){
+  var pill = $("gaze-pill"); if(!pill) return;
+  if(decision && decision.reason === "simulated"){
+    pill.textContent = "👀 TEST mode: gaze simulate nahi hoti — sirf dusra banda farz hai, asal gaze camera se ayegi";
+    pill.className = "warn"; pill.id = "gaze-pill"; return;
+  }
+  if(decision && decision.reason === "manual") return; /* purani gaze halat rehne do */
+  var g = decision && decision.gaze;
+  if(!g || !g.owner){
+    pill.textContent = "👀 Gaze / sar ki direction: chehra nahi mila — andaaza nahi laga";
+    pill.className = "warn"; pill.id = "gaze-pill"; return;
+  }
+  var o = g.owner;
+  var arrow = {left:"⬅️", right:"➡️", down:"⬇️", center:"🎯", unknown:"❔"}[o.direction];
+  var text = "👀 Owner gaze andaaza: " + arrow + " " + o.label +
+    " (confidence " + Math.round(o.confidence*100) + "%, " +
+    (o.method === "landmarks" ? "landmarks" : "sirf box position") + ")";
+  if(g.behind.length){
+    text += " | Peeche wala: " + g.behind.map(function(b){ return b.direction; }).join(", ") +
+      (g.anyBehindLooking ? " — screen ki taraf dekh raha hai!" : " — abhi screen ki taraf nahi");
+  }
+  pill.textContent = text;
+  pill.className = g.behind.length && g.anyBehindLooking ? "bad" :
+    (o.direction === "left" || o.direction === "right") ? "warn" : "";
+  pill.id = "gaze-pill";
+  /* Direction badle tab hi event — har frame par record nahi bharna.
+     Sirf landmarks wale (confidence zyada) andaaze record hote hain. */
+  if(o.method === "landmarks" && o.direction !== lastOwnerGaze){
+    if(lastOwnerGaze !== null)
+      recordEvent("gaze_change", "Owner gaze direction: " + o.direction +
+        " (sar ka andaaza, eye-tracking nahi)", {direction:o.direction});
+    lastOwnerGaze = o.direction;
+  }
+}
 function renderGuard(decision, res, source){
   var blurred = res.blurred || panic;
-  $("pin-screen").className = blurred ? "blurred" : "";
+  lastGuard = {decision:decision, res:res, source:source};
+  var mode = normalizeShieldMode($("shield-mode").value);
+  $("pin-screen").className = blurred ? "blurred " + shieldInfo(mode).cssClass : "";
+  $("pin-screen").id = "pin-screen";
+  var pattern = $("shield-pattern");
+  pattern.className = blurred ? mode : "hidden"; pattern.id = "shield-pattern";
+  updateGazePill(decision);
   $("guard-overlay").className = blurred ? "" : "hidden";
   $("guard-overlay").id = "guard-overlay";
   $("stat-blurs").textContent = res.blurCount;
@@ -469,9 +919,15 @@ function renderGuard(decision, res, source){
     banner.textContent = "✅ Guard ON hai (" + source + ") — sirf tumhara chehra hai, PIN likh sakte ho.";
   }
   if(res.changed){
-    logLine(blurred ? "Screen CHHUPAI gayi: " + decision.message
+    logLine(blurred ? "Screen CHHUPAI gayi (" + shieldInfo(mode).label + "): " + decision.message
                     : "Screen wapas SAAF ho gayi — sirf owner hai",
             blurred ? "b" : "i");
+    if(blurred && !panic)
+      recordEvent("guard_blur", decision.message + " [shield: " + mode + ", source: " + source + "]",
+        {reason:decision.reason,
+         direction:(decision.gaze && decision.gaze.owner) ? decision.gaze.owner.direction : ""});
+    if(!blurred)
+      recordEvent("guard_clear", "Screen wapas saaf — sirf owner hai");
   }
 }
 
@@ -482,6 +938,10 @@ $("btn-simulate").addEventListener("click", function(){
                         : "🧪 TEST: Dusra Banda Simulate Karo";
   if(on){
     logLine("TEST simulate ON — ye asal camera detection nahi hai", "w");
+    recordEvent("simulate_on", "TEST simulate ON — dusra banda farz kiya gaya (asal camera nahi)",
+      {reason:"simulated"});
+    $("gaze-pill").textContent = "👀 TEST mode: gaze simulate nahi hoti — sirf dusra banda farz hai, asal gaze camera se ayegi";
+    $("gaze-pill").className = "warn"; $("gaze-pill").id = "gaze-pill";
     camPill("🧪 TEST mode — dusra banda farz kiya gaya hai", "warn");
     /* Test mein foran dikhana hai, is liye frames ka intezar nahi */
     var d = simulator.decision();
@@ -491,6 +951,7 @@ $("btn-simulate").addEventListener("click", function(){
     renderGuard(d, res, "TEST simulate");
   }else{
     logLine("TEST simulate OFF", "i");
+    recordEvent("simulate_off", "TEST simulate OFF");
     if(cam.stream){ /* asal camera loop khud sambhal lega */ }
     else{
       var safe = {blur:false, reason:"owner_only", count:1, close:false,
@@ -510,6 +971,8 @@ function togglePanic(){
   panic = !panic;
   $("btn-hide").textContent = panic ? "👀 Screen Wapas Dikhao (H)" : "🙈 Abhi Chhupao (H)";
   logLine(panic ? "Panic hide ON (manual)" : "Panic hide OFF", panic ? "w" : "i");
+  recordEvent(panic ? "panic_on" : "panic_off",
+    panic ? "Panic button (H) se screen chhupai gayi" : "Panic hide band kiya gaya");
   var d = simulator.isOn() ? simulator.decision()
     : {blur:tracker.isBlurred(), reason:"manual", count:1, close:false,
        message:"Manual hide"};
@@ -528,6 +991,7 @@ document.addEventListener("keydown", function(e){
 $("sensitivity").addEventListener("change", function(){
   tracker = createGuardTracker(this.value);
   logLine("Sensitivity: " + this.value, "i");
+  recordEvent("sensitivity", "Sensitivity badli: " + this.value);
 });
 
 /* ---------- Camera + face detection ---------- */
@@ -557,9 +1021,12 @@ async function ensureDetector(){
     fd.onResults(function(res){
       cam.latestFaces = (res.detections || []).map(function(d){
         var b = d.boundingBox;
-        /* Mirror preview jaisa: x ulta karo */
+        /* Mirror preview jaisa: x ulta karo (landmarks ka bhi) */
+        var lm = (d.landmarks || []).map(function(pt){
+          return {x:1-pt.x, y:pt.y};
+        });
         return {x:1-(b.xCenter + b.width/2), y:b.yCenter - b.height/2,
-                w:b.width, h:b.height};
+                w:b.width, h:b.height, landmarks:lm};
       });
     });
     cam.detector = fd; cam.kind = "mediapipe"; return true;
@@ -572,8 +1039,16 @@ async function detectFaces(){
     var found = await cam.detector.detect(video);
     return found.map(function(f){
       var b = f.boundingBox;
+      var lm = [];
+      (f.landmarks || []).forEach(function(mark){
+        (mark.locations || []).forEach(function(loc){
+          lm.push({type:mark.type, x:1-loc.x/video.videoWidth,
+                   y:loc.y/video.videoHeight});
+        });
+      });
       return {x:1-(b.x + b.width)/video.videoWidth, y:b.y/video.videoHeight,
-              w:b.width/video.videoWidth, h:b.height/video.videoHeight};
+              w:b.width/video.videoWidth, h:b.height/video.videoHeight,
+              landmarks:lm};
     });
   }
   await cam.detector.send({image:video});
@@ -588,6 +1063,27 @@ function drawFaceBoxes(faces, ok){
   faces.forEach(function(f, i){
     ctx.strokeStyle = ok ? "#34d399" : (i === 0 ? "#f59e0b" : "#f87171");
     ctx.strokeRect(f.x*cv.width, f.y*cv.height, f.w*cv.width, f.h*cv.height);
+    /* Landmarks ke nuqte + gaze direction ka teer */
+    var lm = normalizeLandmarks(f);
+    if(lm){
+      ctx.fillStyle = "#2dd4bf";
+      [lm.leftEye, lm.rightEye, lm.nose, lm.mouth].forEach(function(pt){
+        if(!pt) return;
+        ctx.beginPath();
+        ctx.arc(pt.x*cv.width, pt.y*cv.height, 3.5, 0, Math.PI*2);
+        ctx.fill();
+      });
+      var g = estimateGaze(f);
+      var nx = lm.nose.x*cv.width, ny = lm.nose.y*cv.height;
+      var dx = g.direction === "left" ? -34 : g.direction === "right" ? 34 : 0;
+      var dy = g.direction === "down" ? 34 : 0;
+      if(dx || dy){
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx+dx, ny+dy); ctx.stroke();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(nx+dx, ny+dy, 5, 0, Math.PI*2); ctx.fill();
+      }
+    }
   });
 }
 async function camTick(){
@@ -651,6 +1147,7 @@ $("btn-cam").addEventListener("click", async function(){
       (cam.kind === "native" ? "browser FaceDetector" : "MediaPipe") +
       "). Seedha camera ki taraf dekho, chehre par hara box ana chahiye. Phir kisi ko peeche khara karo — screen blur ho jayegi.", "ok");
     logLine("Camera guard ON (" + cam.kind + ")", "i");
+    recordEvent("camera_on", "Camera guard ON (" + cam.kind + ") — video browser se bahar nahi jati");
   }
   if(cam.loopId) clearInterval(cam.loopId);
   cam.loopId = setInterval(camTick, 200);
@@ -664,8 +1161,12 @@ $("btn-cam-off").addEventListener("click", function(){
   $("cam-box").className = "hidden"; $("cam-box").id = "cam-box";
   $("btn-cam").className = "btn"; $("btn-cam").disabled = false; $("btn-cam").id = "btn-cam";
   $("btn-cam-off").className = "btn ghost hidden"; $("btn-cam-off").id = "btn-cam-off";
-  tracker.reset();
+  tracker.reset(); lastOwnerGaze = null;
   $("pin-screen").className = ""; $("pin-screen").id = "pin-screen";
+  $("shield-pattern").className = "hidden"; $("shield-pattern").id = "shield-pattern";
+  $("gaze-pill").textContent = "👀 Gaze / sar ki direction: camera OFF hai";
+  $("gaze-pill").className = ""; $("gaze-pill").id = "gaze-pill";
+  recordEvent("camera_off", "Camera band kiya gaya — koi recording save nahi hui");
   $("guard-overlay").className = "hidden"; $("guard-overlay").id = "guard-overlay";
   camPill("📷 Camera OFF", "");
   camStatus("Camera band kar diya gaya hai. Video kahin save nahi hui.", "");
@@ -675,8 +1176,28 @@ $("btn-cam-off").addEventListener("click", function(){
   logLine("Camera band kiya gaya", "i");
 });
 
+$("btn-report").addEventListener("click", function(){
+  downloadText("Shoulder_Surfing_Guard_Event_Report.txt",
+    buildEventReport(eventLog.list(), reportMeta()));
+  logLine("Event report download ki gayi (.txt)", "i");
+});
+$("btn-csv").addEventListener("click", function(){
+  downloadText("Shoulder_Surfing_Guard_Events.csv",
+    eventsToCSV(eventLog.list()), "text/csv;charset=utf-8");
+  logLine("Events CSV download ki gayi", "i");
+});
+$("btn-clear-events").addEventListener("click", function(){
+  eventLog.clear();
+  $("stat-events").textContent = "0";
+  drawStatsChart();
+  logLine("Event record saaf kar diya gaya", "w");
+});
+window.addEventListener("resize", drawStatsChart);
+
 buildPad();
 renderDots();
+recordEvent("session_start", "Shoulder Surfing Guard session shuru — shield: " +
+  normalizeShieldMode($("shield-mode").value) + ", random keypad ON");
 logLine("Shoulder Surfing Guard ready hai — camera ON karo ya TEST button dabao", "i");
 </script>
 </body>
